@@ -2,580 +2,449 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>外匯保證金多因子評分與訊號系統</title>
-  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>各建案月趨勢儀表板</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
       --card: #ffffff;
       --text: #1f2937;
       --muted: #6b7280;
-      --primary: #1d4ed8;
+      --primary: #2563eb;
       --primary-light: #eff6ff;
       --border: #e5e7eb;
-      --buy-bg: #f4cccc;
-      --sell-bg: #d9ead3;
-      --radius: 12px;
-      --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      font-size: 16px;
-      -webkit-text-size-adjust: 100%;
-      text-size-adjust: 100%;
-      overflow-x: hidden;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 82px;
-      overflow-x: hidden;
-      width: 100%;
+      display: flex;
+      min-height: 100vh;
     }
 
-    /* 頂部標題列 */
-    .header {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: #fff;
-      padding: 14px 16px;
-      text-align: center;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    /* 電腦版側邊欄 */
+    .sidebar {
+      width: 240px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       position: sticky;
       top: 0;
-      z-index: 100;
-      width: 100%;
-    }
-
-    .header-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .header-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #fff;
-      display: none;
+      height: 100vh;
+      overflow-y: auto;
       flex-shrink: 0;
     }
-
-    .header h1 {
-      font-size: 1.15rem;
+    .brand {
+      font-size: 16px;
       font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-
-    /* 主容器 */
-    .container {
-      width: 100%;
-      max-width: 1080px;
-      margin: 12px auto;
-      padding: 0 12px;
-    }
-
-    .tab-page {
-      display: none;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .tab-page.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 卡片 */
-    .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 14px 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      width: 100%;
-      overflow: hidden;
-    }
-
-    .card-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--primary-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .sub-badge {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--muted);
-      background: #f3f4f6;
-      padding: 2px 8px;
-      border-radius: 99px;
-    }
-
-    /* 介紹頁圖片與清單 */
-    .intro-img {
-      width: 100%;
-      max-width: 680px;
-      height: auto;
-      border-radius: 8px;
-      display: block;
-      margin: 12px auto 0;
-      border: 1px solid var(--border);
-    }
-
-    .info-list {
-      padding-left: 20px;
-      font-size: 0.95rem;
-      color: #374151;
-    }
-
-    .info-list li {
+      color: var(--primary);
+      padding: 4px 10px 12px;
+      border-bottom: 1px solid var(--border);
       margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 6px 10px 4px;
+      letter-spacing: 0.05em;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-btn:hover { background: var(--bg); }
+    .nav-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
     }
 
-    /* 表格：手機橫向滑動，不撐寬整頁 */
-    .table-wrap {
+    /* 主內容區 */
+    .main {
+      flex: 1;
+      padding: 24px 28px;
+      min-width: 0;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; }
+    .updated { font-size: 12px; color: var(--muted); }
+
+    /* 圖表網格 */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 0;
+    }
+    .chart-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .chart-card .hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    /* ★ 強制靠左對齊，超過容器寬度時可橫向滑動 */
+    .chart-scroll {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-      white-space: nowrap;
-      text-align: center;
-    }
-
-    th {
-      background-color: #f8fafc;
-      color: #334155;
-      font-weight: 700;
-      padding: 10px 8px;
-      border-bottom: 2px solid var(--border);
-    }
-
-    td {
-      padding: 9px 8px;
-      border-bottom: 1px solid #f1f5f9;
-      color: #1e293b;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    td.text-left {
+      padding-bottom: 4px;
       text-align: left;
-      white-space: normal;
-      min-width: 180px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+      margin: 0;
     }
 
-    .empty-msg, .loading-text {
-      padding: 22px 12px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .error-msg {
-      padding: 18px 12px;
-      color: #b91c1c;
-      font-size: 0.88rem;
-      word-break: break-word;
-      text-align: center;
-    }
-
-    /* 第 4 頁圖表容器 */
-    .chart-box {
-      width: 100%;
-      min-height: 260px;
-    }
-
-    /* 底部固定 4 分頁導覽列 */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
+    /* Loading */
+    .loading {
       display: flex;
-      justify-content: space-around;
-      padding: 6px 2px calc(6px + env(safe-area-inset-bottom));
-      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
-      z-index: 9999;
-      pointer-events: auto;
-    }
-
-    .nav-btn {
-      flex: 1;
-      border: none;
-      background: none;
-      color: var(--muted);
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 6px 4px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 2px;
-      pointer-events: auto;
-      touch-action: manipulation;
-      transition: background 0.15s, color 0.15s;
+      justify-content: center;
+      height: 60vh;
+      font-size: 15px;
+      color: var(--muted);
+      text-align: center;
+      padding: 20px;
     }
 
-    .nav-btn .icon {
-      font-size: 1.2rem;
-      line-height: 1;
-    }
-
-    .nav-btn.active {
-      color: var(--primary);
-      background: var(--primary-light);
-    }
-
-    @media (min-width: 768px) {
-      .nav-btn {
+    /* 手機版最佳化 */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 10px 12px;
+        gap: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      }
+      .brand {
+        font-size: 15px;
+        padding: 0 0 6px 2px;
+        margin-bottom: 0;
+        border-bottom: none;
+      }
+      .nav-label { display: none; }
+      .nav-list {
         flex-direction: row;
-        justify-content: center;
-        font-size: 0.94rem;
-        padding: 10px;
-        gap: 6px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 2px;
+        scrollbar-width: none;
       }
-      .header h1 {
-        font-size: 1.35rem;
+      .nav-list::-webkit-scrollbar { display: none; }
+      .nav-btn {
+        width: auto;
+        flex-shrink: 0;
+        padding: 7px 14px;
+        font-size: 13px;
+        background: var(--bg);
+        border-radius: 99px;
       }
-      .card {
-        padding: 18px 20px;
+      .nav-btn.active {
+        background: var(--primary);
+        color: #ffffff;
       }
+      .main { padding: 14px 12px 24px; }
+      .header h1 { font-size: 18px; }
+      .chart-grid { gap: 14px; }
+      .chart-card { padding: 12px; }
+      .chart-card h3 { font-size: 14px; }
+      .chart-wrap { height: 260px; }
     }
   </style>
 </head>
 <body>
 
-  <header class="header">
-    <div class="header-inner">
-      <img id="headerBadge" class="header-badge" alt="Logo" />
-      <h1>💱 外匯保證金多因子評分與訊號系統</h1>
-    </div>
-  </header>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">各建案月趨勢</div>
+    <div class="nav-label">案名清單（依筆數排序）</div>
+    <div class="nav-list" id="navList"></div>
+  </aside>
 
-  <main class="container">
-    <!-- 分頁 1：系統介紹 -->
-    <section id="tab-intro" class="tab-page active">
-      <div class="card">
-        <div class="card-title">
-          <span>📘 系統說明與評分規則</span>
-          <span class="sub-badge" id="updatedAtBadge">載入中...</span>
-        </div>
-        <ul class="info-list">
-          <li><strong>追蹤商品：</strong>USDJPY、EURUSD、GBPUSD、AUDUSD</li>
-          <li><strong>多因子評分（-9 ~ +9 分）：</strong>涵蓋價漲、高於 5 日前收、SAR 上彎、收盤高於 SAR、布林中線上彎、站上 10MA、站上 5MA、RSI 轉強、DIF 轉強（外匯無成交量，量能項自動計為 0 分）。</li>
-          <li><strong>訊號顏色：</strong><span style="background:#f4cccc; padding:1px 6px; border-radius:4px;">粉紅底</span> 為買進／正損益，<span style="background:#d9ead3; padding:1px 6px; border-radius:4px;">淺綠底</span> 為賣出／負或零損益。</li>
-        </ul>
-        <img id="introImage" class="intro-img" alt="系統說明圖" style="display:none;" />
-      </div>
-    </section>
-
-    <!-- 分頁 2：多空訊號彙整 (Sheet7) -->
-    <section id="tab-signals" class="tab-page">
-      <div class="card">
-        <div class="card-title"><span>📈 做多訊號彙整</span></div>
-        <div class="table-wrap" id="longTableContainer"><div class="loading-text">正在讀取做多訊號...</div></div>
-      </div>
-      <div class="card">
-        <div class="card-title"><span>📉 做空訊號彙整</span></div>
-        <div class="table-wrap" id="shortTableContainer"><div class="loading-text">正在讀取做空訊號...</div></div>
-      </div>
-    </section>
-
-    <!-- 分頁 3：今日總分排行榜 (Sheet3) -->
-    <section id="tab-ranking" class="tab-page">
-      <div class="card">
-        <div class="card-title"><span>🏆 今日總分排行榜</span></div>
-        <div class="table-wrap" id="rankingTableContainer"><div class="loading-text">正在讀取總分排行榜...</div></div>
-      </div>
-    </section>
-
-    <!-- 分頁 4：4 個外匯商品走勢與買賣訊號 -->
-    <section id="tab-charts" class="tab-page">
-      <div id="pageChartsContainer">
-        <div class="card"><div class="loading-text">正在載入 4 個外匯商品走勢與訊號圖...</div></div>
-      </div>
-    </section>
+  <main class="main" id="main">
+    <div class="loading" id="loading">資料載入中，請稍候...</div>
   </main>
 
-  <!-- 底部固定 4 分頁導覽列 -->
-  <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" onclick="switchTab('intro', this)">
-      <span class="icon">📘</span><span>程式介紹</span>
-    </button>
-    <button type="button" class="nav-btn" onclick="switchTab('signals', this)">
-      <span class="icon">📊</span><span>多空訊號</span>
-    </button>
-    <button type="button" class="nav-btn" onclick="switchTab('ranking', this)">
-      <span class="icon">🏆</span><span>評分排行</span>
-    </button>
-    <button type="button" class="nav-btn" onclick="switchTab('charts', this)">
-      <span class="icon">📈</span><span>FX訊號回顧</span>
-    </button>
-  </nav>
-
   <script>
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbx50hN1vv17HE14OEeTFgqOCSWDwuhADA1Rc-tIf95hltYeXmeGnflk-tyKCns0LWfVQQ/exec";
+    // ★ 若放到 GitHub Pages，請將下方網址換成新試算表的 GAS 網頁應用程式網址（保留 ?format=json）
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyIHCT6VjMPofTpxPKv-GwuBgxl49KcEJmxSprx19SO8NSUxlPr-b8ImKZKmx8_80Mu/exec?format=json';
 
-    const isGasEnv = (typeof google !== 'undefined' && google.script && google.script.run);
+    let GLOBAL_DATA = null;
+    let charts = [];
 
-    let chartsRendered = false;
-    let chartsDataCache = null;
-
-    function switchTab(tabName, btnEl) {
-      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-
-      const target = document.getElementById('tab-' + tabName);
-      if (target) target.classList.add('active');
-      if (btnEl) btnEl.classList.add('active');
-
-      if (tabName === 'charts' && chartsDataCache && !chartsRendered) {
-        renderCharts(chartsDataCache);
-      } else if (tabName === 'charts') {
-        setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
-      }
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    function clearCharts() {
+      charts.forEach(c => c.destroy());
+      charts = [];
     }
 
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderColoredTable(containerId, tableData, leftAlignColIdx = -1) {
-      const container = document.getElementById(containerId);
-      if (!tableData || !tableData.headers || !tableData.rows || tableData.rows.length === 0) {
-        container.innerHTML = '<div class="empty-msg">目前尚無資料</div>';
-        return;
-      }
-
-      let html = '<table><thead><tr>';
-      tableData.headers.forEach(h => { html += `<th>${escapeHtml(h)}</th>`; });
-      html += '</tr></thead><tbody>';
-
-      tableData.rows.forEach((row, rIdx) => {
-        const bgRow = (tableData.backgrounds && tableData.backgrounds[rIdx]) ? tableData.backgrounds[rIdx] : [];
-        html += '<tr>';
-        row.forEach((cell, cIdx) => {
-          const bg = bgRow[cIdx] && bgRow[cIdx] !== '#ffffff' ? `background-color:${bgRow[cIdx]};` : '';
-          const cls = (cIdx === leftAlignColIdx) ? ' class="text-left"' : '';
-          html += `<td${cls} style="${bg}">${escapeHtml(cell)}</td>`;
-        });
-        html += '</tr>';
-      });
-      html += '</tbody></table>';
-      container.innerHTML = html;
-    }
-
-    function renderCharts(list) {
-      const container = document.getElementById('pageChartsContainer');
-      // 強制過濾掉 USDCNH（美元/離岸人民幣）
-      const filteredList = (list || []).filter(item => item.code !== 'USDCNH');
-
-      if (filteredList.length === 0) {
-        container.innerHTML = '<div class="card"><div class="empty-msg">尚無圖表資料</div></div>';
-        return;
-      }
-
-      container.innerHTML = '';
-      filteredList.forEach((item, idx) => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-          <div class="card-title">
-            <span>${escapeHtml(item.code)} ${escapeHtml(item.name)}</span>
-            <span class="sub-badge">近60日收盤與訊號</span>
-          </div>
-          <div id="fx-price-chart-${idx}" class="chart-box"></div>
-        `;
-        container.appendChild(card);
-
-        const categories = item.series.map(p => p.x);
-        const prices = item.series.map(p => p.y);
-        const signalAnnotations = [];
-
-        item.series.forEach((p) => {
-          if (p.signal === 'buy') {
-            // 紅色箭頭：在線之下，箭頭朝上 ▲
-            signalAnnotations.push({
-              x: p.x,
-              y: p.y,
-              marker: { size: 0 },
-              label: {
-                borderColor: 'transparent',
-                offsetY: 22,
-                style: {
-                  background: 'transparent',
-                  color: '#dc2626',
-                  fontSize: '15px',
-                  fontWeight: 900,
-                  padding: { left: 0, right: 0, top: 0, bottom: 0 }
-                },
-                text: '▲'
-              }
-            });
-          } else if (p.signal === 'sell') {
-            // 綠色箭頭：在線之上，箭頭朝下 ▼
-            signalAnnotations.push({
-              x: p.x,
-              y: p.y,
-              marker: { size: 0 },
-              label: {
-                borderColor: 'transparent',
-                offsetY: -8,
-                style: {
-                  background: 'transparent',
-                  color: '#16a34a',
-                  fontSize: '15px',
-                  fontWeight: 900,
-                  padding: { left: 0, right: 0, top: 0, bottom: 0 }
-                },
-                text: '▼'
-              }
-            });
-          }
-        });
-
-        new ApexCharts(document.querySelector(`#fx-price-chart-${idx}`), {
-          chart: { type: 'line', height: 260, toolbar: { show: false } },
-          series: [{ name: '收盤價', data: prices }],
-          xaxis: { categories: categories, tickAmount: 6, labels: { style: { fontSize: '10px' } } },
-          yaxis: { labels: { formatter: v => Number(v).toFixed(3), style: { fontSize: '10px' } } },
-          stroke: { curve: 'straight', width: 2, colors: ['#1d4ed8'] },
-          markers: { size: 0 },
-          annotations: { points: signalAnnotations },
-          tooltip: { y: { formatter: v => Number(v).toFixed(4) } }
-        }).render();
-      });
-
-      chartsRendered = true;
-    }
-
-    function applyMainData(res) {
-      if (!res) return;
-      document.getElementById('updatedAtBadge').textContent = '更新：' + (res.updatedAt || '');
-      renderColoredTable('longTableContainer', res.sheet7Long);
-      renderColoredTable('shortTableContainer', res.sheet7Short);
-      renderColoredTable('rankingTableContainer', res.sheet3, 7);
-    }
-
-    function applyImages(badgeUrl, introUrl) {
-      if (badgeUrl) {
-        const bImg = document.getElementById('headerBadge');
-        bImg.src = badgeUrl;
-        bImg.style.display = 'block';
-      }
-      if (introUrl) {
-        const iImg = document.getElementById('introImage');
-        iImg.src = introUrl;
-        iImg.style.display = 'block';
-      }
-    }
-
-    function applyChartsData(data) {
-      chartsDataCache = data || [];
-      if (document.getElementById('tab-charts').classList.contains('active') && !chartsRendered) {
-        renderCharts(chartsDataCache);
-      }
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      if (isGasEnv) {
-        // === GAS (/exec) 模式 ===
+    function init() {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
-          .withSuccessHandler(applyMainData)
+          .withSuccessHandler(onDataLoaded)
           .withFailureHandler(err => {
-            const msg = '<div class="error-msg">資料讀取失敗：' + escapeHtml(err.message) + '</div>';
-            document.getElementById('longTableContainer').innerHTML = msg;
-            document.getElementById('shortTableContainer').innerHTML = msg;
-            document.getElementById('rankingTableContainer').innerHTML = msg;
+            document.getElementById('loading').innerText = '載入失敗：' + err.message;
           })
-          .getWebAppData();
-
-        google.script.run
-          .withSuccessHandler(url => applyImages(url, null))
-          .getHeaderBadgeBase64();
-
-        google.script.run
-          .withSuccessHandler(url => applyImages(null, url))
-          .getIntroImageBase64();
-
-        google.script.run
-          .withSuccessHandler(applyChartsData)
-          .withFailureHandler(err => {
-            document.getElementById('pageChartsContainer').innerHTML =
-              '<div class="card"><div class="error-msg">圖表讀取失敗：' + escapeHtml(err.message) + '</div></div>';
-          })
-          .getForexPage5ChartsData();
+          .getOutData();
       } else {
-        // === GitHub Pages 模式（fetch GAS JSON API） ===
-        const sep = GAS_API_URL.includes('?') ? '&' : '?';
-        fetch(GAS_API_URL + sep + 'api=1')
-          .then(r => {
-            if (!r.ok) throw new Error('HTTP ' + r.status);
-            return r.json();
-          })
+        fetch(GAS_API_URL)
           .then(res => {
-            applyMainData(res);
-            applyImages(res.headerBadge, res.introImage);
-            if (res.page5Charts) {
-              applyChartsData(res.page5Charts);
-            }
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
           })
+          .then(onDataLoaded)
           .catch(err => {
-            const msg = '<div class="error-msg">無法連線至資料 API：' + escapeHtml(err.message) + '<br>請確認已設定正確的 GAS_API_URL 並完成 GAS 新版本部署。</div>';
-            document.getElementById('longTableContainer').innerHTML = msg;
-            document.getElementById('shortTableContainer').innerHTML = msg;
-            document.getElementById('rankingTableContainer').innerHTML = msg;
-            document.getElementById('pageChartsContainer').innerHTML = '<div class="card">' + msg + '</div>';
+            document.getElementById('loading').innerText = '讀取資料失敗，請確認網址與部署權限（設為任何人）：' + err.message;
           });
       }
-    });
+    }
+
+    function onDataLoaded(data) {
+      GLOBAL_DATA = data;
+      const projects = data.projects || [];
+      const navList = document.getElementById('navList');
+      navList.innerHTML = '';
+
+      if (projects.length === 0) {
+        document.getElementById('main').innerHTML = `
+          <div class="chart-card">目前「out」工作表沒有資料，請先執行試算表選單的 <b>執行：Data → out</b>。</div>
+        `;
+        return;
+      }
+
+      projects.forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'nav-btn' + (idx === 0 ? ' active' : '');
+        btn.innerText = p.name;
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          renderProject(idx);
+        });
+        navList.appendChild(btn);
+      });
+
+      renderProject(0);
+    }
+
+    function renderProject(idx) {
+      clearCharts();
+      const data = GLOBAL_DATA;
+      const proj = data.projects[idx];
+      if (!proj) return;
+
+      // 反轉成「由舊到新」供圖表 X 軸從左到右排列
+      const rawMonths = [...(data.months || [])].reverse();
+      const rawTp     = [...proj.totalPrice].reverse();
+      const rawUp     = [...proj.unitPrice].reverse();
+      const rawArea   = [...proj.area].reverse();
+
+      // ★ 過濾掉完全沒資料的月份（沒資料的月份 X 軸不會出現）
+      const months  = [];
+      const tpArr   = [];
+      const upArr   = [];
+      const areaArr = [];
+
+      for (let i = 0; i < rawMonths.length; i++) {
+        const hasTp   = rawTp[i] !== null && rawTp[i] !== undefined && !isNaN(rawTp[i]) && rawTp[i] > 0;
+        const hasUp   = rawUp[i] !== null && rawUp[i] !== undefined && !isNaN(rawUp[i]) && rawUp[i] > 0;
+        const hasArea = rawArea[i] !== null && rawArea[i] !== undefined && !isNaN(rawArea[i]) && rawArea[i] > 0;
+
+        if (hasTp || hasUp || hasArea) {
+          months.push(rawMonths[i]);
+          tpArr.push(hasTp ? rawTp[i] : null);
+          upArr.push(hasUp ? rawUp[i] : null);
+          areaArr.push(hasArea ? rawArea[i] : null);
+        }
+      }
+
+      if (months.length === 0) {
+        document.getElementById('main').innerHTML = `
+          <div class="header"><h1>${proj.name}</h1></div>
+          <div class="chart-card">此建案目前沒有任何成交數據。</div>
+        `;
+        return;
+      }
+
+      // ★ 關鍵：依實際有資料的月份數決定寬度（每個月固定 72px，加上左右軸保留 150px）
+      // 這樣即使只有 1~3 個月，柱狀圖也會緊貼左側排列，不會置中或拉得過寬
+      const dualWidthPx = Math.max(260, 150 + months.length * 72);
+      const areaWidthPx = Math.max(220, 100 + months.length * 72);
+      const rotateTicks = months.length > 6;
+
+      const main = document.getElementById('main');
+      main.innerHTML = `
+        <div class="header">
+          <h1>${proj.name}</h1>
+          <div class="updated">有成交月份：${months.length} 個月｜更新：${data.updatedAt || '-'}</div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <h3><span>圖 1：總價 &amp; 單價趨勢（雙軸）</span><span class="hint">左軸：總價（萬）｜右軸：單價（萬/坪）</span></h3>
+            <div class="chart-scroll">
+              <div class="chart-wrap" style="width:${dualWidthPx}px;"><canvas id="cDual"></canvas></div>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3><span>圖 2：坪數趨勢（坪）</span><span class="hint">Y 軸：平均坪數</span></h3>
+            <div class="chart-scroll">
+              <div class="chart-wrap" style="width:${areaWidthPx}px;"><canvas id="cArea"></canvas></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 圖 1：時間(橫) + 總價(左 Y 軸，柱狀) + 單價(右 Y 軸，折線)
+      charts.push(new Chart(document.getElementById('cDual'), {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            {
+              type: 'bar',
+              label: '平均總價（萬）',
+              data: tpArr,
+              backgroundColor: 'rgba(37, 99, 235, 0.78)',
+              borderRadius: 4,
+              barThickness: 36,
+              yAxisID: 'yLeft',
+              order: 2
+            },
+            {
+              type: 'line',
+              label: '平均單價（萬/坪）',
+              data: upArr,
+              borderColor: '#ef4444',
+              backgroundColor: '#ef4444',
+              borderWidth: 2.5,
+              tension: 0.2,
+              spanGaps: true,
+              pointRadius: 4,
+              fill: false,
+              yAxisID: 'yRight',
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', align: 'start', labels: { boxWidth: 12, font: { size: 12 } } }
+          },
+          scales: {
+            x: {
+              offset: true,
+              ticks: { maxRotation: rotateTicks ? 45 : 0, minRotation: rotateTicks ? 45 : 0, font: { size: 11 } }
+            },
+            yLeft: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              title: { display: true, text: '總價（萬）' }
+            },
+            yRight: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: false,
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: '單價（萬/坪）' }
+            }
+          }
+        }
+      }));
+
+      // 圖 2：時間(橫) + 坪數(Y 軸)
+      charts.push(new Chart(document.getElementById('cArea'), {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: '平均坪數（坪）',
+              data: areaArr,
+              backgroundColor: 'rgba(16, 185, 129, 0.8)',
+              borderRadius: 4,
+              barThickness: 36
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', align: 'start', labels: { boxWidth: 12, font: { size: 12 } } }
+          },
+          scales: {
+            x: {
+              offset: true,
+              ticks: { maxRotation: rotateTicks ? 45 : 0, minRotation: rotateTicks ? 45 : 0, font: { size: 11 } }
+            },
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: '坪數（坪）' }
+            }
+          }
+        }
+      }));
+    }
+
+    init();
   </script>
 </body>
 </html>
