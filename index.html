@@ -209,7 +209,7 @@
 
   <aside class="sidebar" id="sidebar">
     <div class="brand">各建案月趨勢</div>
-    <div class="nav-label">案名清單（依筆數排序）</div>
+    <div class="nav-label">案名清單</div>
     <div class="nav-list" id="navList"></div>
   </aside>
 
@@ -252,7 +252,18 @@
 
     function onDataLoaded(data) {
       GLOBAL_DATA = data;
-      const projects = data.projects || [];
+
+      // ★ 皇居排第 1、漢皇排第 2，其餘建案維持原順序
+      const projects = [...(data.projects || [])].sort((a, b) => {
+        const rank = name => {
+          if (name.includes('皇居')) return 0;
+          if (name.includes('漢皇')) return 1;
+          return 2;
+        };
+        return rank(a.name) - rank(b.name);
+      });
+      GLOBAL_DATA.projects = projects;
+
       const navList = document.getElementById('navList');
       navList.innerHTML = '';
 
@@ -319,8 +330,7 @@
         return;
       }
 
-      // ★ 關鍵：依實際有資料的月份數決定寬度（每個月固定 72px，加上左右軸保留 150px）
-      // 這樣即使只有 1~3 個月，柱狀圖也會緊貼左側排列，不會置中或拉得過寬
+      // ★ 依實際有資料的月份數動態計算寬度，確保柱狀圖自動靠左、不置中也不拉寬
       const dualWidthPx = Math.max(260, 150 + months.length * 72);
       const areaWidthPx = Math.max(220, 100 + months.length * 72);
       const rotateTicks = months.length > 6;
