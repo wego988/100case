@@ -82,6 +82,34 @@
       font-weight: 600;
     }
 
+    /* 手機版下拉式選單（電腦版預設隱藏） */
+    .mobile-select-wrap {
+      display: none;
+    }
+    .nav-select {
+      width: 100%;
+      max-width: 280px;
+      padding: 8px 34px 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 16px;
+      cursor: pointer;
+    }
+    .nav-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
     /* 主內容區 */
     .main {
       flex: 1;
@@ -168,31 +196,20 @@
         box-shadow: 0 2px 6px rgba(0,0,0,0.04);
       }
       .brand {
-        font-size: 15px;
-        padding: 0 0 6px 2px;
+        font-size: 14px;
+        padding: 0 0 0 2px;
         margin-bottom: 0;
         border-bottom: none;
       }
-      .nav-label { display: none; }
+      .nav-label,
       .nav-list {
-        flex-direction: row;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 2px;
-        scrollbar-width: none;
+        display: none;
       }
-      .nav-list::-webkit-scrollbar { display: none; }
-      .nav-btn {
-        width: auto;
-        flex-shrink: 0;
-        padding: 7px 14px;
-        font-size: 13px;
-        background: var(--bg);
-        border-radius: 99px;
-      }
-      .nav-btn.active {
-        background: var(--primary);
-        color: #ffffff;
+      .mobile-select-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        width: 100%;
       }
       .main { padding: 14px 12px 24px; }
       .header h1 { font-size: 18px; }
@@ -208,6 +225,11 @@
   <aside class="sidebar" id="sidebar">
     <div class="brand">中正區預售屋(不含露台戶)統計</div>
     <div class="nav-label">案名清單</div>
+    <!-- 手機版左上方下拉式選單 -->
+    <div class="mobile-select-wrap">
+      <select class="nav-select" id="navSelect" aria-label="選擇建案"></select>
+    </div>
+    <!-- 電腦版側邊按鈕清單 -->
     <div class="nav-list" id="navList"></div>
   </aside>
 
@@ -263,7 +285,9 @@
       GLOBAL_DATA.projects = projects;
 
       const navList = document.getElementById('navList');
+      const navSelect = document.getElementById('navSelect');
       navList.innerHTML = '';
+      navSelect.innerHTML = '';
 
       if (projects.length === 0) {
         document.getElementById('main').innerHTML = `
@@ -279,20 +303,42 @@
           return sum + (!isNaN(n) && n > 0 ? n : 0);
         }, 0);
 
+        const labelText = `${p.name}（${totalCount}）`;
+
+        // 1. 建立電腦版按鈕
         const btn = document.createElement('button');
         btn.className = 'nav-btn' + (idx === 0 ? ' active' : '');
-        btn.innerText = `${p.name}（${totalCount}）`;
+        btn.innerText = labelText;
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          renderProject(idx);
+          selectProject(idx);
         });
         navList.appendChild(btn);
+
+        // 2. 建立手機版下拉選單選項
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.innerText = labelText;
+        navSelect.appendChild(opt);
+      });
+
+      // 綁定手機版下拉選單切換事件
+      navSelect.addEventListener('change', (e) => {
+        selectProject(Number(e.target.value));
       });
 
       renderProject(0);
+    }
+
+    // 統一處理電腦版與手機版的切換與狀態同步
+    function selectProject(idx) {
+      document.querySelectorAll('.nav-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+      const navSelect = document.getElementById('navSelect');
+      if (navSelect) navSelect.value = idx;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderProject(idx);
     }
 
     function renderProject(idx) {
