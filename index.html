@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>中正區建案每月趨勢儀表板</title>
+  <title>中正區預售屋(不含露台戶)每月趨勢儀表板</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -206,7 +206,7 @@
 <body>
 
   <aside class="sidebar" id="sidebar">
-    <div class="brand">中正區建案每月趨勢</div>
+    <div class="brand">中正區預售屋(不含露台戶)每月趨勢</div>
     <div class="nav-label">案名清單</div>
     <div class="nav-list" id="navList"></div>
   </aside>
@@ -273,9 +273,15 @@
       }
 
       projects.forEach((p, idx) => {
+        // 計算該建案總成交件數
+        const totalCount = (p.count || []).reduce((sum, val) => {
+          const n = Number(val);
+          return sum + (!isNaN(n) && n > 0 ? n : 0);
+        }, 0);
+
         const btn = document.createElement('button');
         btn.className = 'nav-btn' + (idx === 0 ? ' active' : '');
-        btn.innerText = p.name;
+        btn.innerText = `${p.name}（${totalCount}）`;
         btn.addEventListener('click', () => {
           document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
