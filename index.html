@@ -128,16 +128,14 @@
       color: var(--muted);
       white-space: nowrap;
     }
-    /* ★ 強制靠左對齊，超過容器寬度時可橫向滑動 */
     .chart-scroll {
       width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      overflow-x: hidden;
       padding-bottom: 4px;
-      text-align: left;
     }
     .chart-wrap {
       position: relative;
+      width: 100%;
       height: 320px;
       margin: 0;
     }
@@ -238,7 +236,7 @@
           })
           .getOutData();
       } else {
-        fetch(GAS_API_URL)
+        fetch(GAS_API_URL + '&t=' + Date.now())
           .then(res => {
             if (!res.ok) throw new Error('HTTP ' + res.status);
             return res.json();
@@ -302,23 +300,27 @@
       const rawTp     = [...proj.totalPrice].reverse();
       const rawUp     = [...proj.unitPrice].reverse();
       const rawArea   = [...proj.area].reverse();
+      const rawCount  = [...(proj.count || [])].reverse();
 
       // ★ 過濾掉完全沒資料的月份（沒資料的月份 X 軸不會出現）
-      const months  = [];
-      const tpArr   = [];
-      const upArr   = [];
-      const areaArr = [];
+      const months   = [];
+      const tpArr    = [];
+      const upArr    = [];
+      const areaArr  = [];
+      const countArr = [];
 
       for (let i = 0; i < rawMonths.length; i++) {
-        const hasTp   = rawTp[i] !== null && rawTp[i] !== undefined && !isNaN(rawTp[i]) && rawTp[i] > 0;
-        const hasUp   = rawUp[i] !== null && rawUp[i] !== undefined && !isNaN(rawUp[i]) && rawUp[i] > 0;
-        const hasArea = rawArea[i] !== null && rawArea[i] !== undefined && !isNaN(rawArea[i]) && rawArea[i] > 0;
+        const hasTp    = rawTp[i] !== null && rawTp[i] !== undefined && !isNaN(rawTp[i]) && rawTp[i] > 0;
+        const hasUp    = rawUp[i] !== null && rawUp[i] !== undefined && !isNaN(rawUp[i]) && rawUp[i] > 0;
+        const hasArea  = rawArea[i] !== null && rawArea[i] !== undefined && !isNaN(rawArea[i]) && rawArea[i] > 0;
+        const hasCount = rawCount[i] !== null && rawCount[i] !== undefined && !isNaN(rawCount[i]) && rawCount[i] > 0;
 
-        if (hasTp || hasUp || hasArea) {
+        if (hasTp || hasUp || hasArea || hasCount) {
           months.push(rawMonths[i]);
           tpArr.push(hasTp ? rawTp[i] : null);
           upArr.push(hasUp ? rawUp[i] : null);
           areaArr.push(hasArea ? rawArea[i] : null);
+          countArr.push(hasCount ? rawCount[i] : null);
         }
       }
 
@@ -330,9 +332,6 @@
         return;
       }
 
-      // ★ 依實際有資料的月份數動態計算寬度，確保柱狀圖自動靠左、不置中也不拉寬
-      const dualWidthPx = Math.max(260, 150 + months.length * 72);
-      const areaWidthPx = Math.max(220, 100 + months.length * 72);
       const rotateTicks = months.length > 6;
 
       const main = document.getElementById('main');
@@ -345,13 +344,13 @@
           <div class="chart-card">
             <h3><span>圖 1：總價 &amp; 單價趨勢（雙軸）</span><span class="hint">左軸：總價（萬）｜右軸：單價（萬/坪）</span></h3>
             <div class="chart-scroll">
-              <div class="chart-wrap" style="width:${dualWidthPx}px;"><canvas id="cDual"></canvas></div>
+              <div class="chart-wrap" style="width:100%;"><canvas id="cDual"></canvas></div>
             </div>
           </div>
           <div class="chart-card">
-            <h3><span>圖 2：坪數趨勢（坪）</span><span class="hint">Y 軸：平均坪數</span></h3>
+            <h3><span>圖 2：坪數 &amp; 成交件數趨勢（雙軸）</span><span class="hint">左軸：平均坪數（坪）｜右軸：成交件數（件）</span></h3>
             <div class="chart-scroll">
-              <div class="chart-wrap" style="width:${areaWidthPx}px;"><canvas id="cArea"></canvas></div>
+              <div class="chart-wrap" style="width:100%;"><canvas id="cArea"></canvas></div>
             </div>
           </div>
         </div>
@@ -369,7 +368,7 @@
               data: tpArr,
               backgroundColor: 'rgba(37, 99, 235, 0.78)',
               borderRadius: 4,
-              barThickness: 36,
+              maxBarThickness: 48,
               yAxisID: 'yLeft',
               order: 2
             },
@@ -418,18 +417,35 @@
         }
       }));
 
-      // 圖 2：時間(橫) + 坪數(Y 軸)
+      // 圖 2：時間(橫) + 坪數(左 Y 軸，柱狀) + 當月成交件數(右 Y 軸，折線)
       charts.push(new Chart(document.getElementById('cArea'), {
         type: 'bar',
         data: {
           labels: months,
           datasets: [
             {
+              type: 'bar',
               label: '平均坪數（坪）',
               data: areaArr,
               backgroundColor: 'rgba(16, 185, 129, 0.8)',
               borderRadius: 4,
-              barThickness: 36
+              maxBarThickness: 48,
+              yAxisID: 'yLeft',
+              order: 2
+            },
+            {
+              type: 'line',
+              label: '成交件數（件）',
+              data: countArr,
+              borderColor: '#f59e0b',
+              backgroundColor: '#f59e0b',
+              borderWidth: 2.5,
+              tension: 0.2,
+              spanGaps: true,
+              pointRadius: 4,
+              fill: false,
+              yAxisID: 'yRight',
+              order: 1
             }
           ]
         },
@@ -445,9 +461,19 @@
               offset: true,
               ticks: { maxRotation: rotateTicks ? 45 : 0, minRotation: rotateTicks ? 45 : 0, font: { size: 11 } }
             },
-            y: {
+            yLeft: {
+              type: 'linear',
+              position: 'left',
               beginAtZero: true,
               title: { display: true, text: '坪數（坪）' }
+            },
+            yRight: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              grid: { drawOnChartArea: false },
+              ticks: { precision: 0 },
+              title: { display: true, text: '成交件數（件）' }
             }
           }
         }
